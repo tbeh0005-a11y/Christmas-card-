@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, Mum and Dad</title>
+<meta name="claude:search" content="An interactive Christmas card for a Mum and Dad. Tap the wrapped present to lift the lid and read the message, with snow falling on a deep blue night.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--night:#14305c;--snow:#fff;--red:#c8323c;--gold:#f2c14e;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--snow);font-family:'Noto Serif',Georgia,serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative}
+h1{font-size:clamp(2rem,8vw,3.5rem);margin:0 0 32px;line-height:1.15}
+#gift{background:none;border:0;cursor:pointer;width:200px;height:200px;position:relative;padding:0}
+#gift:focus-visible{outline:3px solid var(--gold);outline-offset:12px}
+.box,.lid{position:absolute;background:linear-gradient(90deg,transparent 43%,var(--gold) 43% 57%,transparent 57%) var(--red)}
+.box{left:15px;width:170px;height:130px;bottom:0}
+.lid{left:0;width:200px;height:44px;top:26px;transition:transform .8s;filter:brightness(1.12)}
+.lid::before{content:"";position:absolute;left:62px;top:-30px;width:44px;height:22px;border:8px solid var(--gold);border-radius:50%;box-shadow:32px 0 0 -8px transparent}
+.lid::after{content:"";position:absolute;left:102px;top:-30px;width:44px;height:22px;border:8px solid var(--gold);border-radius:50%}
+.open .lid{transform:translate(70px,-60px) rotate(28deg)}
+p{font-size:1.25rem;line-height:1.6;max-width:32ch}
+#msg{display:none}
+#win{position:absolute;inset:0;z-index:2;margin:0;padding:20px;display:flex;align-items:center;justify-content:center;background:var(--red);font-weight:700}
+#win[hidden]{display:none}
+#lang{position:absolute;top:16px;right:16px;font:inherit;background:none;color:var(--snow);border:2px solid var(--gold);border-radius:20px;padding:6px 14px;cursor:pointer}
+#cross{font-size:3.5rem;color:var(--gold);margin:40px 0 8px;line-height:1}
+.star{position:absolute;color:var(--gold);font-size:1.8rem;animation:twinkle 1.8s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.star{animation:none}}
+#court{position:relative;width:min(100%,320px);height:260px;margin:0 auto;background:#2f7d4f;border:3px solid #fff;overflow:hidden}
+#court::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #fff}
+#ball{position:absolute;z-index:1;left:130px;top:180px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at -25% 50%,transparent 55%,#fff 56% 62%,transparent 63%),radial-gradient(circle at 125% 50%,transparent 55%,#fff 56% 62%,transparent 63%),#d4ee3a;transition:left .4s,top .4s}
+@media (prefers-reduced-motion:reduce){.lid{transition:none}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<button id="lang" lang="el">Ελληνικά</button>
+<span class="star" aria-hidden="true" style="left:8%;top:90px">★</span>
+<span class="star" aria-hidden="true" style="right:10%;top:130px;animation-delay:.6s">★</span>
+<span class="star" aria-hidden="true" style="left:14%;top:300px;animation-delay:1.1s">★</span>
+<span class="star" aria-hidden="true" style="right:13%;top:340px;animation-delay:1.5s">★</span>
+<div id="cross" role="img" aria-label="Orthodox cross">&#x2626;&#xFE0E;</div>
+<h1 data-el="Καλά Χριστούγεννα, Μαμά και Μπαμπά">Merry Christmas,<br>Mum and Dad</h1>
+<button id="gift" aria-label="Open your present"><span class="box"></span><span class="lid"></span></button>
+<p id="hint" data-el="Πατήστε το δώρο σας">Tap your present</p>
+<div id="msg" aria-live="polite">
+<p data-el="Σας ευχαριστώ για όλα όσα κάνετε, τα μεγάλα και τα μικρά που δεν τα προσέχω πάντα.">Thank you for everything you do, the big things and the little ones I don’t always notice.</p>
+<p data-el="Σας αγαπώ πολύ και τους δύο.">I love you both very much.</p>
+<p data-el="Ώρα για τένις! Παίξτε σαν τον Νόβακ: πατήστε το μπαλάκι 10 φορές.">Time for tennis! Play like Novak: tap the ball 10 times.</p>
+<div id="court"><button id="ball" aria-label="Hit the ball"></button>
+<p id="score" aria-live="polite">0 / 10</p>
+<p id="win" hidden data-el="Γκέιμ, σετ και ματς! Ούτε ο Νόβακ δεν θα τα πήγαινε καλύτερα. Είστε οι πρωταθλητές μου.">Game, set and match! Not even Novak could have done better. You’re my champions.</p></div>
+</div>
+<p data-el="Με όλη μου την αγάπη,<br>Ο γιος σας">With all my love,<br>Your son</p>
+</main>
+<script>
+const g=document.getElementById('gift');
+g.onclick=()=>{const open=g.classList.toggle('open');g.setAttribute('aria-label',open?'Close your present':'Open your present');document.getElementById('hint').style.display=open?'none':'';document.getElementById('msg').style.display=open?'block':'none'};
+const $=id=>document.getElementById(id);
+let hits=0,greek=false;
+$('ball').onclick=()=>{const b=$('ball'),court=$('court');hits++;b.style.left=Math.random()*(court.clientWidth-56)+'px';b.style.top=(hits%2?20:180)+'px';$('score').textContent=Math.min(hits,10)+' / 10';if(hits>=10)$('win').hidden=false};
+const words=[...document.querySelectorAll('[data-el]')].map(e=>[e,e.innerHTML,e.dataset.el]);
+$('lang').onclick=()=>{greek=!greek;words.forEach(([e,en,el])=>e.innerHTML=greek?el:en);document.documentElement.lang=greek?'el':'en';$('lang').textContent=greek?'English':'Ελληνικά'};
+const c=document.querySelector('canvas'),x=c.getContext('2d');
+const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:.0005+Math.random()*.0015}));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+c.width=innerWidth;c.height=innerHeight;x.fillStyle='rgba(255,255,255,.7)';
+for(const f of flakes){if(!still)f.y=(f.y+f.s)%1;x.beginPath();x.arc(f.x*c.width,f.y*c.height,f.r,0,7);x.fill()}
+if(!still)requestAnimationFrame(draw)
+}
+draw();
+</script>
+</body>
+</html>
